@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ndanta Transport – Gestion</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --navy: #0d1b2a;
+  --navy-mid: #1a2d42;
+  --navy-light: #243b55;
+  --blue: #1565c0;
+  --blue-bright: #1e88e5;
+  --accent: #00b4d8;
+  --accent2: #00e5a0;
+  --white: #f8fafc;
+  --gray-100: #e8edf3;
+  --gray-200: #cdd5e0;
+  --gray-400: #8898aa;
+  --gray-600: #4a5568;
+  --danger: #e53e3e;
+  --warn: #f6ad55;
+  --success: #38a169;
+  --card-bg: #ffffff;
+  --sidebar-w: 260px;
+  --radius: 12px;
+  --shadow: 0 4px 24px rgba(13,27,42,.10);
+  --shadow-lg: 0 8px 40px rgba(13,27,42,.16);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: #f0f4f8;
+  color: var(--navy);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── LOGIN ── */
+#login-screen {
+  position: fixed; inset: 0; z-index: 1000;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 60%, #1a4a72 100%);
+  display: flex; align-items: center; justify-content: center;
+}
+#login-screen::before {
+  content:''; position:absolute; inset:0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.login-box {
+  background: rgba(255,255,255,.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 24px;
+  padding: 48px 44px;
+  width: 100%; max-width: 420px;
+  position: relative;
+  box-shadow: 0 30px 80px rgba(0,0,0,.4);
+}
+.login-logo {
+  text-align: center; margin-bottom: 36px;
+}
+.login-logo .logo-icon {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, var(--accent), var(--blue-bright));
+  border-radius: 20px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 32px; color: white;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 32px rgba(0,180,216,.4);
+}
+.login-logo h1 { color: white; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+.login-logo p { color: rgba(255,255,255,.5); font-size: 13px; margin-top: 4px; }
+.login-field { margin-bottom: 18px; }
+.login-field label { display: block; color: rgba(255,255,255,.7); font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+.login-field input {
+  width: 100%; padding: 14px 16px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 10px; color: white; font-size: 15px; font-family: inherit;
+  outline: none; transition: .2s;
+}
+.login-field input::placeholder { color: rgba(255,255,255,.3); }
+.login-field input:focus { border-color: var(--accent); background: rgba(255,255,255,.12); }
+.login-btn {
+  width: 100%; padding: 15px;
+  background: linear-gradient(135deg, var(--accent), var(--blue-bright));
+  border: none; border-radius: 10px; color: white;
+  font-size: 16px; font-weight: 700; font-family: inherit;
+  cursor: pointer; transition: .2s; margin-top: 8px;
+  box-shadow: 0 4px 20px rgba(0,180,216,.4);
+}
+.login-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,180,216,.5); }
+.login-hint { color: rgba(255,255,255,.35); font-size: 12px; text-align: center; margin-top: 16px; }
+
+/* ── LAYOUT ── */
+#app { display: flex; min-height: 100vh; }
+#app.hidden { display: none; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w); min-height: 100vh;
+  background: var(--navy);
+  position: fixed; left: 0; top: 0; bottom: 0;
+  display: flex; flex-direction: column;
+  z-index: 100;
+  transition: transform .3s;
+  box-shadow: 4px 0 24px rgba(0,0,0,.2);
+}
+.sidebar-logo {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  display: flex; align-items: center; gap: 14px;
+}
+.sidebar-logo .s-icon {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--accent), var(--blue-bright));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; color: white; flex-shrink: 0;
+}
+.sidebar-logo h2 { color: white; font-size: 17px; font-weight: 800; line-height: 1.2; }
+.sidebar-logo span { color: var(--accent); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; }
+
+.sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+.nav-section { margin-bottom: 24px; }
+.nav-label { color: rgba(255,255,255,.3); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; padding: 0 12px; margin-bottom: 6px; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px; border-radius: 10px;
+  color: rgba(255,255,255,.6); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: .2s; margin-bottom: 2px;
+  position: relative;
+}
+.nav-item i { width: 20px; text-align: center; font-size: 15px; }
+.nav-item:hover { background: rgba(255,255,255,.06); color: white; }
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(0,180,216,.2), rgba(30,136,229,.15));
+  color: white;
+  border: 1px solid rgba(0,180,216,.25);
+}
+.nav-item.active i { color: var(--accent); }
+.nav-badge {
+  margin-left: auto; background: var(--danger);
+  color: white; font-size: 10px; font-weight: 700;
+  padding: 2px 7px; border-radius: 20px; min-width: 20px; text-align: center;
+}
+.nav-badge.warn { background: var(--warn); color: var(--navy); }
+
+.sidebar-footer {
+  padding: 16px 12px 20px;
+  border-top: 1px solid rgba(255,255,255,.07);
+}
+.user-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 10px;
+  background: rgba(255,255,255,.05);
+}
+.user-avatar {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--blue), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 700; font-size: 14px; flex-shrink: 0;
+}
+.user-info { flex: 1; min-width: 0; }
+.user-info strong { display: block; color: white; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-info span { color: rgba(255,255,255,.4); font-size: 11px; }
+.logout-btn {
+  background: none; border: none; color: rgba(255,255,255,.4);
+  cursor: pointer; padding: 4px; font-size: 16px; transition: .2s;
+}
+.logout-btn:hover { color: var(--danger); }
+
+/* ── MAIN ── */
+.main-content {
+  margin-left: var(--sidebar-w);
+  flex: 1; min-height: 100vh;
+  display: flex; flex-direction: column;
+}
+.topbar {
+  background: white; padding: 16px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+.mobile-menu-btn {
+  display: none; background: none; border: none;
+  font-size: 20px; color: var(--navy); cursor: pointer;
+}
+.page-title h1 { font-size: 20px; font-weight: 700; color: var(--navy); }
+.page-title p { font-size: 13px; color: var(--gray-400); margin-top: 1px; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.topbar-btn {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--gray-100); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: var(--gray-600); transition: .2s; position: relative;
+}
+.topbar-btn:hover { background: var(--navy); color: white; }
+.notif-dot {
+  position: absolute; top: 6px; right: 6px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--danger); border: 2px solid white;
+}
+.page-content { padding: 28px 32px; flex: 1; }
+
+/* ── SECTIONS ── */
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── STATS CARDS ── */
+.stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; margin-bottom: 28px; }
+.stat-card {
+  background: white; border-radius: var(--radius);
+  padding: 24px; box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
+  transition: .2s;
+}
+.stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.stat-card::after {
+  content:''; position:absolute; top:-20px; right:-20px;
+  width: 80px; height: 80px; border-radius: 50%;
+  opacity: .08;
+}
+.stat-card.blue::after { background: var(--blue-bright); }
+.stat-card.green::after { background: var(--success); }
+.stat-card.orange::after { background: var(--warn); }
+.stat-card.red::after { background: var(--danger); }
+.stat-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; margin-bottom: 16px;
+}
+.stat-card.blue .stat-icon { background: rgba(30,136,229,.12); color: var(--blue-bright); }
+.stat-card.green .stat-icon { background: rgba(56,161,105,.12); color: var(--success); }
+.stat-card.orange .stat-icon { background: rgba(246,173,85,.15); color: #d97706; }
+.stat-card.red .stat-icon { background: rgba(229,62,62,.12); color: var(--danger); }
+.stat-value { font-size: 26px; font-weight: 800; color: var(--navy); line-height: 1; margin-bottom: 6px; }
+.stat-label { font-size: 13px; color: var(--gray-400); font-weight: 500; }
+.stat-change { font-size: 12px; margin-top: 8px; font-weight: 600; }
+.stat-change.up { color: var(--success); }
+.stat-change.down { color: var(--danger); }
+
+/* ── CHARTS ── */
+.charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 28px; }
+.card {
+  background: white; border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.card-header {
+  padding: 20px 24px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--gray-100);
+}
+.card-header h3 { font-size: 15px; font-weight: 700; color: var(--navy); }
+.card-header p { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+.card-body { padding: 20px 24px; }
+.chart-wrap { position: relative; height: 240px; }
+
+/* ── TABLE ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead tr { background: var(--gray-100); }
+th { padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 700; color: var(--gray-600); text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; }
+td { padding: 13px 16px; font-size: 14px; color: var(--navy); border-bottom: 1px solid var(--gray-100); }
+tr:last-child td { border-bottom: none; }
+tbody tr { transition: .15s; }
+tbody tr:hover { background: rgba(0,180,216,.04); }
+
+/* ── BADGES ── */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
+}
+.badge-success { background: rgba(56,161,105,.12); color: var(--success); }
+.badge-warn { background: rgba(246,173,85,.15); color: #b45309; }
+.badge-danger { background: rgba(229,62,62,.12); color: var(--danger); }
+.badge-info { background: rgba(0,180,216,.12); color: #0077a8; }
+.badge-gray { background: var(--gray-100); color: var(--gray-600); }
+
+/* ── SECTION HEADER ── */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.section-header h2 { font-size: 18px; font-weight: 700; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px; border-radius: 10px; border: none;
+  font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer;
+  transition: .2s;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--blue), var(--blue-bright));
+  color: white; box-shadow: 0 4px 15px rgba(30,136,229,.3);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(30,136,229,.4); }
+.btn-danger { background: var(--danger); color: white; padding: 7px 14px; font-size: 13px; }
+.btn-edit { background: rgba(0,180,216,.1); color: #0077a8; padding: 7px 14px; font-size: 13px; }
+.btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+.btn-outline { background: white; border: 1.5px solid var(--gray-200); color: var(--navy); }
+.btn-outline:hover { border-color: var(--blue-bright); color: var(--blue-bright); }
+.btn-success { background: var(--success); color: white; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,.5); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: .2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: white; border-radius: 18px;
+  width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+  padding: 32px; box-shadow: var(--shadow-lg);
+  transform: scale(.95) translateY(20px); transition: .2s;
+}
+.modal-overlay.open .modal { transform: scale(1) translateY(0); }
+.modal h2 { font-size: 18px; font-weight: 800; margin-bottom: 24px; color: var(--navy); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-600); margin-bottom: 7px; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 11px 14px;
+  border: 1.5px solid var(--gray-200); border-radius: 9px;
+  font-size: 14px; font-family: inherit; color: var(--navy);
+  outline: none; transition: .2s; background: white;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(--blue-bright); box-shadow: 0 0 0 3px rgba(30,136,229,.1); }
+.modal-actions { display: flex; gap: 10px; margin-top: 24px; justify-content: flex-end; }
+
+/* ── PROGRESS BAR ── */
+.progress-bar { height: 6px; background: var(--gray-100); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width .6s; }
+.progress-fill.blue { background: linear-gradient(90deg, var(--blue), var(--accent)); }
+.progress-fill.green { background: linear(90deg, var(--success), var(--accent2)); background: linear-gradient(90deg, var(--success), var(--accent2)); }
+.progress-fill.warn { background: linear-gradient(90deg, #f6ad55, #f59e0b); }
+.progress-fill.red { background: linear-gradient(90deg, var(--danger), #fc8181); }
+
+/* ── ABOUT ── */
+.about-hero {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+  border-radius: 20px; padding: 48px; color: white; text-align: center;
+  margin-bottom: 24px; position: relative; overflow: hidden;
+}
+.about-hero::before {
+  content:''; position:absolute; top:-40px; right:-40px;
+  width:200px; height:200px; border-radius:50%;
+  background: rgba(0,180,216,.1);
+}
+.about-hero h1 { font-size: 36px; font-weight: 800; margin-bottom: 12px; }
+.about-hero p { color: rgba(255,255,255,.6); font-size: 16px; max-width: 500px; margin: 0 auto; }
+
+/* ── SEARCH BAR ── */
+.search-bar {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--gray-100); border-radius: 10px; padding: 10px 16px;
+  border: 1.5px solid transparent; transition: .2s;
+}
+.search-bar:focus-within { border-color: var(--blue-bright); background: white; }
+.search-bar i { color: var(--gray-400); }
+.search-bar input { border: none; background: none; outline: none; font-size: 14px; font-family: inherit; color: var(--navy); min-width: 200px; }
+
+/* ── ALERT ── */
+.alert {
+  padding: 14px 18px; border-radius: 10px; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 500;
+}
+.alert-warn { background: rgba(246,173,85,.15); color: #92400e; border-left: 4px solid var(--warn); }
+.alert-danger { background: rgba(229,62,62,.1); color: #9b1c1c; border-left: 4px solid var(--danger); }
+.alert-success { background: rgba(56,161,105,.1); color: #14532d; border-left: 4px solid var(--success); }
+
+/* ── QUICK STATS ROW ── */
+.quick-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 28px; }
+.quick-card {
+  background: white; border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); display: flex; align-items: center; gap: 16px;
+}
+.quick-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.quick-info strong { display: block; font-size: 20px; font-weight: 800; }
+.quick-info span { font-size: 12px; color: var(--gray-400); font-weight: 500; }
+
+/* ── TOAST ── */
+.toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+.toast {
+  background: var(--navy); color: white; padding: 14px 20px;
+  border-radius: 12px; font-size: 14px; font-weight: 500;
+  box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 10px;
+  animation: slideIn .3s ease;
+  min-width: 280px;
+}
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+.toast.warn { background: #d97706; }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ── MOBILE ── */
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 99; }
+
+@media(max-width:1100px) { .stats-grid { grid-template-columns: repeat(2,1fr); } .charts-row { grid-template-columns: 1fr; } }
+@media(max-width:768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: none; }
+  .sidebar-overlay.open { display: block; }
+  .main-content { margin-left: 0; }
+  .mobile-menu-btn { display: flex; }
+  .page-content { padding: 20px 16px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .quick-row { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .topbar { padding: 14px 16px; }
+}
+@media(max-width:480px) { .stats-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-icon"><i class="fas fa-truck"></i></div>
+      <h1>Ndanta Transport</h1>
+      <p>Système de gestion de transport</p>
+    </div>
+    <div class="login-field">
+      <label>Identifiant</label>
+      <input type="text" id="login-user" placeholder="admin" value="admin">
+    </div>
+    <div class="login-field">
+      <label>Mot de passe</label>
+      <input type="password" id="login-pass" placeholder="••••••••" value="admin123">
+    </div>
+    <button class="login-btn" onclick="doLogin()"><i class="fas fa-sign-in-alt"></i> Se connecter</button>
+    <p class="login-hint">Demo : admin / admin123</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="s-icon"><i class="fas fa-truck"></i></div>
+      <div><h2>Ndanta</h2><span>Transport</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-label">Principal</div>
+        <div class="nav-item active" onclick="navigate('dashboard',this)"><i class="fas fa-chart-pie"></i> Tableau de bord</div>
+        <div class="nav-item" onclick="navigate('recettes',this)"><i class="fas fa-coins"></i> Recettes</div>
+        <div class="nav-item" onclick="navigate('paiements',this)"><i class="fas fa-credit-card"></i> Paiements</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Gestion</div>
+        <div class="nav-item" onclick="navigate('chauffeurs',this)"><i class="fas fa-id-card"></i> Chauffeurs</div>
+        <div class="nav-item" onclick="navigate('voitures',this)"><i class="fas fa-car"></i> Voitures</div>
+        <div class="nav-item" onclick="navigate('depenses',this)"><i class="fas fa-receipt"></i> Dépenses</div>
+        <div class="nav-item" onclick="navigate('assurance',this)"><i class="fas fa-shield-alt"></i> Assurance <span class="nav-badge warn" id="assur-badge">0</span></div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Administration</div>
+        <div class="nav-item" onclick="navigate('utilisateurs',this)"><i class="fas fa-users"></i> Utilisateurs</div>
+        <div class="nav-item" onclick="navigate('about',this)"><i class="fas fa-info-circle"></i> À propos</div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <div class="user-info">
+          <strong id="user-name">Administrateur</strong>
+          <span id="user-role">Admin</span>
+        </div>
+        <button class="logout-btn" onclick="doLogout()" title="Déconnexion"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        <div class="page-title">
+          <h1 id="page-title">Tableau de bord</h1>
+          <p id="page-subtitle">Vue d'ensemble de votre activité</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn" title="Notifications" onclick="showNotifications()"><i class="fas fa-bell"></i><span class="notif-dot"></span></button>
+        <button class="topbar-btn" title="Exporter" onclick="exportData()"><i class="fas fa-download"></i></button>
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- DASHBOARD -->
+      <section id="sec-dashboard" class="section active">
+        <div class="stats-grid">
+          <div class="stat-card blue">
+            <div class="stat-icon"><i class="fas fa-arrow-trend-up"></i></div>
+            <div class="stat-value" id="dash-recettes">0 FCFA</div>
+            <div class="stat-label">Total Recettes</div>
+            <div class="stat-change up" id="dash-recettes-pct"><i class="fas fa-arrow-up"></i> — ce mois</div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-icon"><i class="fas fa-arrow-trend-down"></i></div>
+            <div class="stat-value" id="dash-depenses">0 FCFA</div>
+            <div class="stat-label">Total Dépenses</div>
+            <div class="stat-change down" id="dash-depenses-pct"><i class="fas fa-arrow-down"></i> — ce mois</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon"><i class="fas fa-id-card"></i></div>
+            <div class="stat-value" id="dash-chauffeurs">0</div>
+            <div class="stat-label">Chauffeurs actifs</div>
+            <div class="stat-change up"><i class="fas fa-user-check"></i> En service</div>
+          </div>
+          <div class="stat-card orange">
+            <div class="stat-icon"><i class="fas fa-car"></i></div>
+            <div class="stat-value" id="dash-voitures">0</div>
+            <div class="stat-label">Véhicules</div>
+            <div class="stat-change up"><i class="fas fa-circle-check"></i> Opérationnels</div>
+          </div>
+        </div>
+
+        <div class="charts-row">
+          <div class="card">
+            <div class="card-header">
+              <div><h3>Revenus & Dépenses</h3><p>Évolution sur 6 mois</p></div>
+              <span class="badge badge-info">2025</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-wrap"><canvas id="chart-main"></canvas></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div><h3>Répartition dépenses</h3><p>Par catégorie</p></div>
+            </div>
+            <div class="card-body">
+              <div class="chart-wrap"><canvas id="chart-pie"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div><h3>Dernières recettes</h3><p>Transactions récentes</p></div>
+            <button class="btn btn-primary btn-sm" onclick="navigate('recettes',null)"><i class="fas fa-plus"></i> Ajouter</button>
+          </div>
+          <div class="card-body" style="padding:0">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Voiture</th><th>Chauffeur</th><th>Montant</th><th>Statut</th></tr></thead>
+                <tbody id="dash-recentes"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RECETTES -->
+      <section id="sec-recettes" class="section">
+        <div class="section-header">
+          <div>
+            <h2>Gestion des Recettes</h2>
+            <p style="color:var(--gray-400);font-size:13px;margin-top:3px">Enregistrement des recettes journalières</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <div class="search-bar"><i class="fas fa-search"></i><input type="text" placeholder="Rechercher..." oninput="filterTable('recettes-tbody',this.value)"></div>
+            <button class="btn btn-primary" onclick="openModal('modal-recette')"><i class="fas fa-plus"></i> Nouvelle recette</button>
+          </div>
+        </div>
+        <div class="quick-row">
+          <div class="quick-card">
+            <div class="quick-icon" style="background:rgba(30,136,229,.1);color:var(--blue-bright)"><i class="fas fa-coins"></i></div>
+            <div class="quick-info"><strong id="rec-total">0</strong><span>Total FCFA</span></div>
+          </div>
+          <div class="quick-card">
+            <div class="quick-icon" style="background:rgba(56,161,105,.1);color:var(--success)"><i class="fas fa-calendar-check"></i></div>
+            <div class="quick-info"><strong id="rec-today">0</strong><span>Aujourd'hui FCFA</span></div>
+          </div>
+          <div class="quick-card">
+            <div class="quick-icon" style="background:rgba(0,180,216,.1);color:var(--accent)"><i class="fas fa-list-check"></i></div>
+            <div class="quick-info"><strong id="rec-count">0</strong><span>Transactions</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body" style="padding:0">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Voiture</th><th>Chauffeur</th><th>Montant (FCFA)</th><th>Actions</th></tr></thead>
+                <tbody id="recettes-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAIEMENTS -->
+      <section id="sec-paiements" class="section">
+        <div class="section-header">
+          <div><h2>Suivi des Paiements</h2><p style="color:var(--gray-400);font-size:13px;margin-top:3px">Historique des transactions</p></div>
+          <button class="btn btn-primary" onclick="openModal('modal-paiement')"><i class="fas fa-plus"></i> Enregistrer</button>
+        </div>
+        <div class="card">
+          <div class="card-body" style="padding:0">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Référence</th><th>Bénéficiaire</th><th>Type</th><th>Montant (FCFA)</th><th>Statut</th><th>Actions</th></tr></thead>
+                <tbody id="paiements-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAUFFEURS -->
+      <section id="sec-chauffeurs" class="section">
+        <div class="section-header">
+          <div><h2>Gestion des Chauffeurs</h2></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <div class="search-bar"><i class="fas fa-search"></i><input type="text" placeholder="Rechercher..." oninput="filterTable('chauffeurs-tbody',this.value)"></div>
+            <button class="btn btn-primary" onclick="openModal('modal-chauffeur')"><i class="fas fa-user-plus"></i> Ajouter</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body" style="padding:0">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>Nom complet</th><th>Téléphone</th><th>Matricule</th><th>Voiture</th><th>Statut</th><th>Actions</th></tr></thead>
+                <tbody id="chauffeurs-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VOITURES -->
+      <section id="sec-voitures" class="section">
+        <div class="section-header">
+          <div><h2>Gestion des Voitures</h2></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <div class="search-bar"><i class="fas fa-search"></i><input type="text" placeholder="Rechercher..." oninput="filterTable('voitures-tbody',this.value)"></div>
+            <button class="btn btn-primary" onclick="openModal('modal-voiture')"><i class="fas fa-plus"></i> Ajouter</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body" style="padding:0">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>Marque</th><th>Immatriculation</th><th>Chauffeur</th><th>Statut</th><th>Actions</th></tr></thead>
+                <tbody id="voitures-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DEPENSES -->
+      <section id="sec-depenses" class="section">
+        <div class="section-header">
+          <div><h2>Gestion des Dépenses</h2></div>
+          <button class="btn btn-primary" onclick="openModal('modal-depense')"><i class="fas fa-plus"></i> Ajouter</button>
+        </div>
+        <div class="quick-row">
+          <div class="quick-card">
+            <div class="quick-icon" style="background:rgba(229,62,62,.1);color:var(--danger)"><i class="fas fa-receipt"></i></div>
+            <div class="quick-info"><strong id="dep-total">0</strong><span>Total FCFA</span></div>
+          </div>
+          <div class="quick-card">
+            <div class="quick-icon" style="background:rgba(246,173,85,.15);color:#d97706"><i class="fas fa-gas-pump"></i></div>
+            <div class="quick-info"><strong id="dep-carb">0</strong><span>Carburant FCFA</span></div>
+          </div>
+          <div class="quick-card">
+            <div class="quick-icon" style="background:rgba(0,180,216,.1);color:var(--accent)"><i class="fas fa-wrench"></i></div>
+            <div class="quick-info"><strong id="dep-rep">0</strong><span>Réparations FCFA</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body" style="padding:0">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Montant (FCFA)</th><th>Actions</th></tr></thead>
+                <tbody id="depenses-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ASSURANCE -->
+      <section id="sec-assurance" class="section">
+        <div class="section-header">
+          <div><h2>Gestion des Assurances</h2></div>
+          <button class="btn btn-primary" onclick="openModal('modal-assurance')"><i class="fas fa-plus"></i> Ajouter</button>
+        </div>
+        <div id="assur-alerts"></div>
+        <div class="card">
+          <div class="card-body" style="padding:0">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Véhicule</th><th>Compagnie</th><th>N° Police</th><th>Début</th><th>Expiration</th><th>Statut</th><th>Actions</th></tr></thead>
+                <tbody id="assurance-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- UTILISATEURS -->
+      <section id="sec-utilisateurs" class="section">
+        <div class="section-header">
+          <div><h2>Gestion des Utilisateurs</h2></div>
+          <button class="btn btn-primary" onclick="openModal('modal-utilisateur')"><i class="fas fa-user-plus"></i> Ajouter</button>
+        </div>
+        <div class="card">
+          <div class="card-body" style="padding:0">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Créé le</th><th>Statut</th><th>Actions</th></tr></thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section id="sec-about" class="section">
+        <div class="about-hero">
+          <div style="width:80px;height:80px;background:linear-gradient(135deg,var(--accent),var(--blue-bright));border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:36px;color:white;margin:0 auto 20px">
+            <i class="fas fa-truck"></i>
+          </div>
+          <h1>Ndanta Transport</h1>
+          <p>Système de gestion moderne pour votre flotte de transport</p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+          <div class="card">
+            <div class="card-body" style="text-align:center;padding:28px">
+              <div style="font-size:36px;margin-bottom:12px">📊</div>
+              <h3 style="margin-bottom:8px">Tableau de bord</h3>
+              <p style="color:var(--gray-400);font-size:13px">Statistiques en temps réel de votre activité</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body" style="text-align:center;padding:28px">
+              <div style="font-size:36px;margin-bottom:12px">🚗</div>
+              <h3 style="margin-bottom:8px">Flotte complète</h3>
+              <p style="color:var(--gray-400);font-size:13px">Gérez chauffeurs, véhicules et assurances</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body" style="text-align:center;padding:28px">
+              <div style="font-size:36px;margin-bottom:12px">💰</div>
+              <h3 style="margin-bottom:8px">Finance FCFA</h3>
+              <p style="color:var(--gray-400);font-size:13px">Recettes, dépenses et paiements en Franc CFA</p>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:20px">
+          <div class="card-body">
+            <h3 style="margin-bottom:16px">Informations système</h3>
+            <table style="width:auto">
+              <tr><td style="padding:8px 24px 8px 0;color:var(--gray-400);font-size:13px;font-weight:600">Version</td><td style="font-size:14px">1.0.0</td></tr>
+              <tr><td style="padding:8px 24px 8px 0;color:var(--gray-400);font-size:13px;font-weight:600">Devise</td><td style="font-size:14px">FCFA – Franc CFA</td></tr>
+              <tr><td style="padding:8px 24px 8px 0;color:var(--gray-400);font-size:13px;font-weight:600">Langue</td><td style="font-size:14px">Français</td></tr>
+              <tr><td style="padding:8px 24px 8px 0;color:var(--gray-400);font-size:13px;font-weight:600">Développé par</td><td style="font-size:14px">Ndanta Transport Tech</td></tr>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ============ MODALS ============ -->
+
+<!-- RECETTE -->
+<div class="modal-overlay" id="modal-recette">
+  <div class="modal">
+    <h2><i class="fas fa-coins" style="color:var(--blue-bright)"></i> <span id="modal-rec-title">Nouvelle Recette</span></h2>
+    <input type="hidden" id="rec-edit-id">
+    <div class="form-row">
+      <div class="form-group"><label>Date *</label><input type="date" id="rec-date"></div>
+      <div class="form-group"><label>Montant (FCFA) *</label><input type="number" id="rec-montant" placeholder="Ex: 50000"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Voiture *</label><select id="rec-voiture"><option value="">-- Sélectionner --</option></select></div>
+      <div class="form-group"><label>Chauffeur *</label><select id="rec-chauffeur"><option value="">-- Sélectionner --</option></select></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-recette')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveRecette()"><i class="fas fa-save"></i> Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAIEMENT -->
+<div class="modal-overlay" id="modal-paiement">
+  <div class="modal">
+    <h2><i class="fas fa-credit-card" style="color:var(--blue-bright)"></i> Enregistrer Paiement</h2>
+    <input type="hidden" id="pai-edit-id">
+    <div class="form-row">
+      <div class="form-group"><label>Date *</label><input type="date" id="pai-date"></div>
+      <div class="form-group"><label>Référence</label><input type="text" id="pai-ref" placeholder="REF-001"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Bénéficiaire *</label><input type="text" id="pai-benef" placeholder="Nom"></div>
+      <div class="form-group"><label>Type *</label>
+        <select id="pai-type">
+          <option>Salaire chauffeur</option><option>Carburant</option><option>Réparation</option><option>Assurance</option><option>Autre</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Montant (FCFA) *</label><input type="number" id="pai-montant" placeholder="0"></div>
+      <div class="form-group"><label>Statut</label>
+        <select id="pai-statut"><option>Payé</option><option>En attente</option><option>Annulé</option></select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-paiement')">Annuler</button>
+      <button class="btn btn-primary" onclick="savePaiement()"><i class="fas fa-save"></i> Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHAUFFEUR -->
+<div class="modal-overlay" id="modal-chauffeur">
+  <div class="modal">
+    <h2><i class="fas fa-id-card" style="color:var(--blue-bright)"></i> <span id="modal-ch-title">Ajouter Chauffeur</span></h2>
+    <input type="hidden" id="ch-edit-id">
+    <div class="form-row">
+      <div class="form-group"><label>Nom *</label><input type="text" id="ch-nom" placeholder="Nom de famille"></div>
+      <div class="form-group"><label>Prénom *</label><input type="text" id="ch-prenom" placeholder="Prénom"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Téléphone *</label><input type="tel" id="ch-tel" placeholder="+224 600 000 000"></div>
+      <div class="form-group"><label>N° Matricule *</label><input type="text" id="ch-matricule" placeholder="CH-0001"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-chauffeur')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveChauffeur()"><i class="fas fa-save"></i> Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- VOITURE -->
+<div class="modal-overlay" id="modal-voiture">
+  <div class="modal">
+    <h2><i class="fas fa-car" style="color:var(--blue-bright)"></i> <span id="modal-vo-title">Ajouter Voiture</span></h2>
+    <input type="hidden" id="vo-edit-id">
+    <div class="form-row">
+      <div class="form-group"><label>Marque *</label><input type="text" id="vo-marque" placeholder="Toyota, Mercedes..."></div>
+      <div class="form-group"><label>Modèle</label><input type="text" id="vo-modele" placeholder="Hiace, Sprinter..."></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Immatriculation *</label><input type="text" id="vo-immat" placeholder="AB 123 CD"></div>
+      <div class="form-group"><label>Chauffeur associé</label><select id="vo-chauffeur"><option value="">-- Aucun --</option></select></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-voiture')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveVoiture()"><i class="fas fa-save"></i> Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- DEPENSE -->
+<div class="modal-overlay" id="modal-depense">
+  <div class="modal">
+    <h2><i class="fas fa-receipt" style="color:var(--blue-bright)"></i> <span id="modal-dep-title">Ajouter Dépense</span></h2>
+    <input type="hidden" id="dep-edit-id">
+    <div class="form-row">
+      <div class="form-group"><label>Date *</label><input type="date" id="dep-date"></div>
+      <div class="form-group"><label>Montant (FCFA) *</label><input type="number" id="dep-montant" placeholder="0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Type *</label>
+        <select id="dep-type">
+          <option>Carburant</option><option>Réparation</option><option>Entretien</option>
+          <option>Assurance</option><option>Salaire</option><option>Autre</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Description</label><input type="text" id="dep-desc" placeholder="Détails..."></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-depense')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveDepense()"><i class="fas fa-save"></i> Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ASSURANCE -->
+<div class="modal-overlay" id="modal-assurance">
+  <div class="modal">
+    <h2><i class="fas fa-shield-alt" style="color:var(--blue-bright)"></i> <span id="modal-ass-title">Ajouter Assurance</span></h2>
+    <input type="hidden" id="ass-edit-id">
+    <div class="form-row">
+      <div class="form-group"><label>Véhicule *</label><select id="ass-voiture"><option value="">-- Sélectionner --</option></select></div>
+      <div class="form-group"><label>Compagnie *</label><input type="text" id="ass-comp" placeholder="Nom compagnie"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>N° Police</label><input type="text" id="ass-police" placeholder="POL-000001"></div>
+      <div class="form-group"><label>Montant (FCFA)</label><input type="number" id="ass-montant" placeholder="0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Date début *</label><input type="date" id="ass-debut"></div>
+      <div class="form-group"><label>Date expiration *</label><input type="date" id="ass-expir"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-assurance')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveAssurance()"><i class="fas fa-save"></i> Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- UTILISATEUR -->
+<div class="modal-overlay" id="modal-utilisateur">
+  <div class="modal">
+    <h2><i class="fas fa-user-plus" style="color:var(--blue-bright)"></i> <span id="modal-usr-title">Ajouter Utilisateur</span></h2>
+    <input type="hidden" id="usr-edit-id">
+    <div class="form-row">
+      <div class="form-group"><label>Nom complet *</label><input type="text" id="usr-nom" placeholder="Nom et prénom"></div>
+      <div class="form-group"><label>Email *</label><input type="email" id="usr-email" placeholder="email@ndanta.com"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Mot de passe *</label><input type="password" id="usr-pass" placeholder="••••••••"></div>
+      <div class="form-group"><label>Rôle *</label><select id="usr-role"><option>Admin</option><option>Agent</option><option>Comptable</option></select></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-utilisateur')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveUser()"><i class="fas fa-save"></i> Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toasts"></div>
+
+<script>
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let state = {
+  currentUser: null,
+  chauffeurs: [],
+  voitures: [],
+  recettes: [],
+  paiements: [],
+  depenses: [],
+  assurances: [],
+  users: [],
+  nextId: { ch:1, vo:1, rec:1, pai:1, dep:1, ass:1, usr:1 }
+};
+
+// ══════════════════════════════════════
+// INIT DATA
+// ══════════════════════════════════════
+function initData() {
+  state.users = [
+    { id:'usr1', nom:'Administrateur', email:'admin@ndanta.com', role:'Admin', pass:'admin123', date:'2025-01-01', actif:true }
+  ];
+  state.chauffeurs = [
+    { id:'ch1', nom:'Camara', prenom:'Mamadou', tel:'+224 621 001 001', matricule:'CH-0001' },
+    { id:'ch2', nom:'Diallo', prenom:'Ibrahim', tel:'+224 622 002 002', matricule:'CH-0002' },
+    { id:'ch3', nom:'Bah', prenom:'Oumar', tel:'+224 623 003 003', matricule:'CH-0003' },
+  ];
+  state.voitures = [
+    { id:'vo1', marque:'Toyota', modele:'Hiace', immat:'GN 1234 A', chauffeur:'ch1' },
+    { id:'vo2', marque:'Mercedes', modele:'Sprinter', immat:'GN 5678 B', chauffeur:'ch2' },
+    { id:'vo3', marque:'Mitsubishi', modele:'L300', immat:'GN 9012 C', chauffeur:'ch3' },
+  ];
+  const today = new Date().toISOString().split('T')[0];
+  state.recettes = [
+    { id:'rec1', date:'2025-05-01', voiture:'vo1', chauffeur:'ch1', montant:85000 },
+    { id:'rec2', date:'2025-05-02', voiture:'vo2', chauffeur:'ch2', montant:72000 },
+    { id:'rec3', date:'2025-05-03', voiture:'vo3', chauffeur:'ch3', montant:91000 },
+    { id:'rec4', date:today, voiture:'vo1', chauffeur:'ch1', montant:65000 },
+  ];
+  state.paiements = [
+    { id:'pai1', date:'2025-05-01', ref:'PAI-001', benef:'Mamadou Camara', type:'Salaire chauffeur', montant:450000, statut:'Payé' },
+    { id:'pai2', date:'2025-05-02', ref:'PAI-002', benef:'Station Kaloum', type:'Carburant', montant:120000, statut:'Payé' },
+    { id:'pai3', date:'2025-05-03', ref:'PAI-003', benef:'Garage Conakry', type:'Réparation', montant:85000, statut:'En attente' },
+  ];
+  state.depenses = [
+    { id:'dep1', date:'2025-05-01', type:'Carburant', desc:'Plein voiture GN 1234 A', montant:80000 },
+    { id:'dep2', date:'2025-05-02', type:'Réparation', desc:'Vidange Toyota Hiace', montant:45000 },
+    { id:'dep3', date:'2025-05-03', type:'Entretien', desc:'Lavage flotte', montant:15000 },
+  ];
+  const expirSoon = new Date(); expirSoon.setDate(expirSoon.getDate()+20);
+  const expirPast = new Date(); expirPast.setDate(expirPast.getDate()-5);
+  state.assurances = [
+    { id:'ass1', voiture:'vo1', comp:'SOGUICAM', police:'POL-001', debut:'2025-01-01', expir:expirSoon.toISOString().split('T')[0], montant:250000 },
+    { id:'ass2', voiture:'vo2', comp:'SAHAM', police:'POL-002', debut:'2025-01-15', expir:'2026-01-15', montant:300000 },
+    { id:'ass3', voiture:'vo3', comp:'SOGUICAM', police:'POL-003', debut:'2024-12-01', expir:expirPast.toISOString().split('T')[0], montant:220000 },
+  ];
+  state.nextId = { ch:4, vo:4, rec:5, pai:4, dep:4, ass:4, usr:2 };
+}
+
+// ══════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const user = state.users.find(x => (x.email===u || x.nom.toLowerCase()===u.toLowerCase() || u==='admin') && x.pass===p);
+  if(!user && !(u==='admin' && p==='admin123')) { showToast('Identifiants incorrects','error'); return; }
+  const loggedUser = user || state.users[0];
+  state.currentUser = loggedUser;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('user-name').textContent = loggedUser.nom;
+  document.getElementById('user-role').textContent = loggedUser.role;
+  document.getElementById('user-avatar').textContent = loggedUser.nom[0].toUpperCase();
+  renderAll();
+  updateDashboard();
+  showToast('Bienvenue, '+loggedUser.nom+' !','success');
+}
+function doLogout() {
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('login-screen').style.display='flex';
+  showToast('Déconnexion réussie');
+}
+document.getElementById('login-pass').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+
+// ══════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════
+const pageInfo = {
+  dashboard:{ title:'Tableau de bord', sub:'Vue d\'ensemble de votre activité' },
+  recettes:{ title:'Recettes', sub:'Gestion des recettes journalières' },
+  paiements:{ title:'Paiements', sub:'Suivi des transactions' },
+  chauffeurs:{ title:'Chauffeurs', sub:'Gestion du personnel de conduite' },
+  voitures:{ title:'Voitures', sub:'Gestion de la flotte véhicules' },
+  depenses:{ title:'Dépenses', sub:'Suivi des charges' },
+  assurance:{ title:'Assurance', sub:'Suivi des assurances véhicules' },
+  utilisateurs:{ title:'Utilisateurs', sub:'Gestion des comptes système' },
+  about:{ title:'À propos', sub:'Informations sur l\'application' }
+};
+
+function navigate(page, el) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('sec-'+page).classList.add('active');
+  if(el) el.classList.add('active');
+  else {
+    document.querySelectorAll('.nav-item').forEach(n=>{
+      if(n.textContent.toLowerCase().includes(page.substring(0,5))) n.classList.add('active');
+    });
+  }
+  const info = pageInfo[page] || { title:page, sub:'' };
+  document.getElementById('page-title').textContent = info.title;
+  document.getElementById('page-subtitle').textContent = info.sub;
+  if(page==='dashboard') updateDashboard();
+  if(page==='assurance') renderAssurAlerts();
+  closeSidebar();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+
+// ══════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════
+function openModal(id, editData=null) {
+  populateSelects();
+  if(id==='modal-recette') {
+    document.getElementById('rec-edit-id').value = '';
+    document.getElementById('modal-rec-title').textContent = 'Nouvelle Recette';
+    ['rec-date','rec-montant'].forEach(f=>document.getElementById(f).value='');
+    document.getElementById('rec-date').value = new Date().toISOString().split('T')[0];
+    if(editData) {
+      document.getElementById('rec-edit-id').value=editData.id;
+      document.getElementById('modal-rec-title').textContent='Modifier Recette';
+      document.getElementById('rec-date').value=editData.date;
+      document.getElementById('rec-montant').value=editData.montant;
+      document.getElementById('rec-voiture').value=editData.voiture;
+      document.getElementById('rec-chauffeur').value=editData.chauffeur;
+    }
+  }
+  if(id==='modal-chauffeur') {
+    document.getElementById('ch-edit-id').value='';
+    document.getElementById('modal-ch-title').textContent='Ajouter Chauffeur';
+    ['ch-nom','ch-prenom','ch-tel','ch-matricule'].forEach(f=>document.getElementById(f).value='');
+    if(editData) {
+      document.getElementById('ch-edit-id').value=editData.id;
+      document.getElementById('modal-ch-title').textContent='Modifier Chauffeur';
+      document.getElementById('ch-nom').value=editData.nom;
+      document.getElementById('ch-prenom').value=editData.prenom;
+      document.getElementById('ch-tel').value=editData.tel;
+      document.getElementById('ch-matricule').value=editData.matricule;
+    }
+  }
+  if(id==='modal-voiture') {
+    document.getElementById('vo-edit-id').value='';
+    document.getElementById('modal-vo-title').textContent='Ajouter Voiture';
+    ['vo-marque','vo-modele','vo-immat'].forEach(f=>document.getElementById(f).value='');
+    if(editData) {
+      document.getElementById('vo-edit-id').value=editData.id;
+      document.getElementById('modal-vo-title').textContent='Modifier Voiture';
+      document.getElementById('vo-marque').value=editData.marque;
+      document.getElementById('vo-modele').value=editData.modele||'';
+      document.getElementById('vo-immat').value=editData.immat;
+      document.getElementById('vo-chauffeur').value=editData.chauffeur||'';
+    }
+  }
+  if(id==='modal-depense') {
+    document.getElementById('dep-edit-id').value='';
+    document.getElementById('modal-dep-title').textContent='Ajouter Dépense';
+    document.getElementById('dep-date').value=new Date().toISOString().split('T')[0];
+    document.getElementById('dep-montant').value='';
+    document.getElementById('dep-desc').value='';
+    if(editData) {
+      document.getElementById('dep-edit-id').value=editData.id;
+      document.getElementById('modal-dep-title').textContent='Modifier Dépense';
+      document.getElementById('dep-date').value=editData.date;
+      document.getElementById('dep-montant').value=editData.montant;
+      document.getElementById('dep-type').value=editData.type;
+      document.getElementById('dep-desc').value=editData.desc||'';
+    }
+  }
+  if(id==='modal-assurance') {
+    document.getElementById('ass-edit-id').value='';
+    document.getElementById('modal-ass-title').textContent='Ajouter Assurance';
+    ['ass-comp','ass-police','ass-montant','ass-debut','ass-expir'].forEach(f=>document.getElementById(f).value='');
+    if(editData) {
+      document.getElementById('ass-edit-id').value=editData.id;
+      document.getElementById('modal-ass-title').textContent='Modifier Assurance';
+      document.getElementById('ass-voiture').value=editData.voiture;
+      document.getElementById('ass-comp').value=editData.comp;
+      document.getElementById('ass-police').value=editData.police||'';
+      document.getElementById('ass-montant').value=editData.montant||'';
+      document.getElementById('ass-debut').value=editData.debut;
+      document.getElementById('ass-expir').value=editData.expir;
+    }
+  }
+  if(id==='modal-paiement') {
+    document.getElementById('pai-edit-id').value='';
+    document.getElementById('pai-date').value=new Date().toISOString().split('T')[0];
+    ['pai-ref','pai-benef','pai-montant'].forEach(f=>document.getElementById(f).value='');
+    if(editData) {
+      document.getElementById('pai-edit-id').value=editData.id;
+      document.getElementById('pai-date').value=editData.date;
+      document.getElementById('pai-ref').value=editData.ref||'';
+      document.getElementById('pai-benef').value=editData.benef;
+      document.getElementById('pai-type').value=editData.type;
+      document.getElementById('pai-montant').value=editData.montant;
+      document.getElementById('pai-statut').value=editData.statut;
+    }
+  }
+  if(id==='modal-utilisateur') {
+    document.getElementById('usr-edit-id').value='';
+    document.getElementById('modal-usr-title').textContent='Ajouter Utilisateur';
+    ['usr-nom','usr-email','usr-pass'].forEach(f=>document.getElementById(f).value='');
+    if(editData) {
+      document.getElementById('usr-edit-id').value=editData.id;
+      document.getElementById('modal-usr-title').textContent='Modifier Utilisateur';
+      document.getElementById('usr-nom').value=editData.nom;
+      document.getElementById('usr-email').value=editData.email;
+      document.getElementById('usr-role').value=editData.role;
+    }
+  }
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); }));
+
+// ══════════════════════════════════════
+// POPULATE SELECTS
+// ══════════════════════════════════════
+function populateSelects() {
+  ['rec-voiture','ass-voiture'].forEach(sid=>{
+    const sel=document.getElementById(sid); if(!sel) return;
+    sel.innerHTML='<option value="">-- Sélectionner --</option>';
+    state.voitures.forEach(v=>sel.innerHTML+=`<option value="${v.id}">${v.marque} ${v.modele||''} – ${v.immat}</option>`);
+  });
+  ['rec-chauffeur','vo-chauffeur'].forEach(sid=>{
+    const sel=document.getElementById(sid); if(!sel) return;
+    sel.innerHTML=sid==='vo-chauffeur'?'<option value="">-- Aucun --</option>':'<option value="">-- Sélectionner --</option>';
+    state.chauffeurs.forEach(c=>sel.innerHTML+=`<option value="${c.id}">${c.prenom} ${c.nom}</option>`);
+  });
+}
+
+// ══════════════════════════════════════
+// SAVE FUNCTIONS
+// ══════════════════════════════════════
+function saveChauffeur() {
+  const nom=document.getElementById('ch-nom').value.trim();
+  const prenom=document.getElementById('ch-prenom').value.trim();
+  const tel=document.getElementById('ch-tel').value.trim();
+  const mat=document.getElementById('ch-matricule').value.trim();
+  if(!nom||!prenom||!tel||!mat){ showToast('Veuillez remplir tous les champs','error'); return; }
+  const editId=document.getElementById('ch-edit-id').value;
+  if(editId) {
+    const ch=state.chauffeurs.find(c=>c.id===editId);
+    Object.assign(ch,{nom,prenom,tel,matricule:mat});
+    showToast('Chauffeur modifié avec succès','success');
+  } else {
+    state.chauffeurs.push({ id:'ch'+state.nextId.ch++, nom, prenom, tel, matricule:mat });
+    showToast('Chauffeur ajouté avec succès','success');
+  }
+  closeModal('modal-chauffeur'); renderChauffeurs(); updateDashboard();
+}
+
+function saveVoiture() {
+  const marque=document.getElementById('vo-marque').value.trim();
+  const modele=document.getElementById('vo-modele').value.trim();
+  const immat=document.getElementById('vo-immat').value.trim();
+  const chauffeur=document.getElementById('vo-chauffeur').value;
+  if(!marque||!immat){ showToast('Marque et immatriculation requis','error'); return; }
+  const editId=document.getElementById('vo-edit-id').value;
+  if(editId) {
+    const vo=state.voitures.find(v=>v.id===editId);
+    Object.assign(vo,{marque,modele,immat,chauffeur});
+    showToast('Voiture modifiée','success');
+  } else {
+    state.voitures.push({ id:'vo'+state.nextId.vo++, marque, modele, immat, chauffeur });
+    showToast('Voiture ajoutée','success');
+  }
+  closeModal('modal-voiture'); renderVoitures(); updateDashboard();
+}
+
+function saveRecette() {
+  const date=document.getElementById('rec-date').value;
+  const montant=parseFloat(document.getElementById('rec-montant').value);
+  const voiture=document.getElementById('rec-voiture').value;
+  const chauffeur=document.getElementById('rec-chauffeur').value;
+  if(!date||!montant||!voiture||!chauffeur){ showToast('Tous les champs sont requis','error'); return; }
+  const editId=document.getElementById('rec-edit-id').value;
+  if(editId) {
+    const r=state.recettes.find(r=>r.id===editId);
+    Object.assign(r,{date,montant,voiture,chauffeur});
+    showToast('Recette modifiée','success');
+  } else {
+    state.recettes.push({ id:'rec'+state.nextId.rec++, date, montant, voiture, chauffeur });
+    showToast('Recette enregistrée','success');
+  }
+  closeModal('modal-recette'); renderRecettes(); updateDashboard();
+}
+
+function savePaiement() {
+  const date=document.getElementById('pai-date').value;
+  const ref=document.getElementById('pai-ref').value.trim()||'PAI-'+String(state.nextId.pai).padStart(3,'0');
+  const benef=document.getElementById('pai-benef').value.trim();
+  const type=document.getElementById('pai-type').value;
+  const montant=parseFloat(document.getElementById('pai-montant').value);
+  const statut=document.getElementById('pai-statut').value;
+  if(!date||!benef||!montant){ showToast('Champs requis manquants','error'); return; }
+  const editId=document.getElementById('pai-edit-id').value;
+  if(editId) {
+    const p=state.paiements.find(p=>p.id===editId);
+    Object.assign(p,{date,ref,benef,type,montant,statut});
+    showToast('Paiement modifié','success');
+  } else {
+    state.paiements.push({ id:'pai'+state.nextId.pai++, date, ref, benef, type, montant, statut });
+    showToast('Paiement enregistré','success');
+  }
+  closeModal('modal-paiement'); renderPaiements();
+}
+
+function saveDepense() {
+  const date=document.getElementById('dep-date').value;
+  const type=document.getElementById('dep-type').value;
+  const desc=document.getElementById('dep-desc').value.trim();
+  const montant=parseFloat(document.getElementById('dep-montant').value);
+  if(!date||!montant){ showToast('Date et montant requis','error'); return; }
+  const editId=document.getElementById('dep-edit-id').value;
+  if(editId) {
+    const d=state.depenses.find(d=>d.id===editId);
+    Object.assign(d,{date,type,desc,montant});
+    showToast('Dépense modifiée','success');
+  } else {
+    state.depenses.push({ id:'dep'+state.nextId.dep++, date, type, desc, montant });
+    showToast('Dépense enregistrée','success');
+  }
+  closeModal('modal-depense'); renderDepenses(); updateDashboard();
+}
+
+function saveAssurance() {
+  const voiture=document.getElementById('ass-voiture').value;
+  const comp=document.getElementById('ass-comp').value.trim();
+  const police=document.getElementById('ass-police').value.trim();
+  const montant=parseFloat(document.getElementById('ass-montant').value)||0;
+  const debut=document.getElementById('ass-debut').value;
+  const expir=document.getElementById('ass-expir').value;
+  if(!voiture||!comp||!debut||!expir){ showToast('Champs requis manquants','error'); return; }
+  const editId=document.getElementById('ass-edit-id').value;
+  if(editId) {
+    const a=state.assurances.find(a=>a.id===editId);
+    Object.assign(a,{voiture,comp,police,montant,debut,expir});
+    showToast('Assurance modifiée','success');
+  } else {
+    state.assurances.push({ id:'ass'+state.nextId.ass++, voiture, comp, police, montant, debut, expir });
+    showToast('Assurance ajoutée','success');
+  }
+  closeModal('modal-assurance'); renderAssurances(); updateAssurBadge();
+}
+
+function saveUser() {
+  const nom=document.getElementById('usr-nom').value.trim();
+  const email=document.getElementById('usr-email').value.trim();
+  const pass=document.getElementById('usr-pass').value;
+  const role=document.getElementById('usr-role').value;
+  if(!nom||!email){ showToast('Nom et email requis','error'); return; }
+  const editId=document.getElementById('usr-edit-id').value;
+  if(editId) {
+    const u=state.users.find(u=>u.id===editId);
+    Object.assign(u,{nom,email,role});
+    if(pass) u.pass=pass;
+    showToast('Utilisateur modifié','success');
+  } else {
+    state.users.push({ id:'usr'+state.nextId.usr++, nom, email, pass:pass||'pass123', role, date:new Date().toISOString().split('T')[0], actif:true });
+    showToast('Utilisateur créé','success');
+  }
+  closeModal('modal-utilisateur'); renderUsers();
+}
+
+// ══════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════
+const fmt = n => Number(n).toLocaleString('fr-FR') + ' FCFA';
+const fmtNum = n => Number(n).toLocaleString('fr-FR');
+function getChauffeurName(id) { const c=state.chauffeurs.find(c=>c.id===id); return c?c.prenom+' '+c.nom:'—'; }
+function getVoitureName(id) { const v=state.voitures.find(v=>v.id===id); return v?v.marque+' '+v.immat:'—'; }
+function daysUntil(dateStr) { return Math.round((new Date(dateStr)-new Date())/(1000*3600*24)); }
+
+function assurStatus(expir) {
+  const d=daysUntil(expir);
+  if(d<0) return '<span class="badge badge-danger"><i class="fas fa-times-circle"></i> Expirée</span>';
+  if(d<=30) return `<span class="badge badge-warn"><i class="fas fa-exclamation-triangle"></i> ${d}j restants</span>`;
+  return '<span class="badge badge-success"><i class="fas fa-check-circle"></i> Active</span>';
+}
+
+function paiStatut(s) {
+  if(s==='Payé') return '<span class="badge badge-success">Payé</span>';
+  if(s==='En attente') return '<span class="badge badge-warn">En attente</span>';
+  return '<span class="badge badge-danger">Annulé</span>';
+}
+
+// ══════════════════════════════════════
+// RENDER FUNCTIONS
+// ══════════════════════════════════════
+function renderChauffeurs() {
+  const tbody=document.getElementById('chauffeurs-tbody');
+  tbody.innerHTML=state.chauffeurs.map((c,i)=>{
+    const vo=state.voitures.find(v=>v.chauffeur===c.id);
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${c.prenom} ${c.nom}</strong></td>
+      <td><a href="tel:${c.tel}" style="color:var(--blue-bright)">${c.tel}</a></td>
+      <td><code style="background:var(--gray-100);padding:3px 8px;border-radius:6px;font-size:12px">${c.matricule}</code></td>
+      <td>${vo?`<span class="badge badge-info">${vo.marque} ${vo.immat}</span>`:'<span class="badge badge-gray">Non assigné</span>'}</td>
+      <td><span class="badge badge-success"><i class="fas fa-circle"></i> Actif</span></td>
+      <td><button class="btn btn-edit btn-sm" onclick='openModal("modal-chauffeur",${JSON.stringify(c)})'><i class="fas fa-edit"></i></button>
+      <button class="btn btn-danger btn-sm" onclick="delChauffeur('${c.id}')"><i class="fas fa-trash"></i></button></td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--gray-400);padding:32px">Aucun chauffeur enregistré</td></tr>';
+}
+
+function renderVoitures() {
+  const tbody=document.getElementById('voitures-tbody');
+  tbody.innerHTML=state.voitures.map((v,i)=>{
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${v.marque}</strong> ${v.modele||''}</td>
+      <td><code style="background:var(--gray-100);padding:3px 8px;border-radius:6px;font-size:12px">${v.immat}</code></td>
+      <td>${v.chauffeur?`<span class="badge badge-info">${getChauffeurName(v.chauffeur)}</span>`:'<span class="badge badge-gray">Non assignée</span>'}</td>
+      <td><span class="badge badge-success"><i class="fas fa-circle"></i> Opérationnel</span></td>
+      <td><button class="btn btn-edit btn-sm" onclick='openModal("modal-voiture",${JSON.stringify(v)})'><i class="fas fa-edit"></i></button>
+      <button class="btn btn-danger btn-sm" onclick="delVoiture('${v.id}')"><i class="fas fa-trash"></i></button></td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--gray-400);padding:32px">Aucune voiture enregistrée</td></tr>';
+}
+
+function renderRecettes() {
+  const tbody=document.getElementById('recettes-tbody');
+  const today=new Date().toISOString().split('T')[0];
+  const total=state.recettes.reduce((a,r)=>a+r.montant,0);
+  const todayTotal=state.recettes.filter(r=>r.date===today).reduce((a,r)=>a+r.montant,0);
+  document.getElementById('rec-total').textContent=fmtNum(total);
+  document.getElementById('rec-today').textContent=fmtNum(todayTotal);
+  document.getElementById('rec-count').textContent=state.recettes.length;
+  tbody.innerHTML=[...state.recettes].sort((a,b)=>b.date.localeCompare(a.date)).map(r=>{
+    return `<tr>
+      <td>${new Date(r.date).toLocaleDateString('fr-FR')}</td>
+      <td>${getVoitureName(r.voiture)}</td>
+      <td>${getChauffeurName(r.chauffeur)}</td>
+      <td><strong style="color:var(--success)">${fmt(r.montant)}</strong></td>
+      <td><button class="btn btn-edit btn-sm" onclick='openModal("modal-recette",${JSON.stringify(r)})'><i class="fas fa-edit"></i></button>
+      <button class="btn btn-danger btn-sm" onclick="delRecette('${r.id}')"><i class="fas fa-trash"></i></button></td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--gray-400);padding:32px">Aucune recette</td></tr>';
+}
+
+function renderPaiements() {
+  const tbody=document.getElementById('paiements-tbody');
+  tbody.innerHTML=[...state.paiements].sort((a,b)=>b.date.localeCompare(a.date)).map(p=>{
+    return `<tr>
+      <td>${new Date(p.date).toLocaleDateString('fr-FR')}</td>
+      <td><code style="background:var(--gray-100);padding:3px 8px;border-radius:6px;font-size:12px">${p.ref}</code></td>
+      <td><strong>${p.benef}</strong></td>
+      <td><span class="badge badge-info">${p.type}</span></td>
+      <td><strong>${fmt(p.montant)}</strong></td>
+      <td>${paiStatut(p.statut)}</td>
+      <td><button class="btn btn-edit btn-sm" onclick='openModal("modal-paiement",${JSON.stringify(p)})'><i class="fas fa-edit"></i></button>
+      <button class="btn btn-danger btn-sm" onclick="delPaiement('${p.id}')"><i class="fas fa-trash"></i></button></td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--gray-400);padding:32px">Aucun paiement</td></tr>';
+}
+
+function renderDepenses() {
+  const tbody=document.getElementById('depenses-tbody');
+  const total=state.depenses.reduce((a,d)=>a+d.montant,0);
+  const carb=state.depenses.filter(d=>d.type==='Carburant').reduce((a,d)=>a+d.montant,0);
+  const rep=state.depenses.filter(d=>d.type==='Réparation').reduce((a,d)=>a+d.montant,0);
+  document.getElementById('dep-total').textContent=fmtNum(total);
+  document.getElementById('dep-carb').textContent=fmtNum(carb);
+  document.getElementById('dep-rep').textContent=fmtNum(rep);
+  tbody.innerHTML=[...state.depenses].sort((a,b)=>b.date.localeCompare(a.date)).map(d=>{
+    return `<tr>
+      <td>${new Date(d.date).toLocaleDateString('fr-FR')}</td>
+      <td><span class="badge badge-warn">${d.type}</span></td>
+      <td>${d.desc||'—'}</td>
+      <td><strong style="color:var(--danger)">${fmt(d.montant)}</strong></td>
+      <td><button class="btn btn-edit btn-sm" onclick='openModal("modal-depense",${JSON.stringify(d)})'><i class="fas fa-edit"></i></button>
+      <button class="btn btn-danger btn-sm" onclick="delDepense('${d.id}')"><i class="fas fa-trash"></i></button></td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--gray-400);padding:32px">Aucune dépense</td></tr>';
+}
+
+function renderAssurances() {
+  const tbody=document.getElementById('assurance-tbody');
+  tbody.innerHTML=state.assurances.map(a=>{
+    const vo=state.voitures.find(v=>v.id===a.voiture);
+    return `<tr>
+      <td>${vo?`<strong>${vo.marque}</strong> – ${vo.immat}`:'—'}</td>
+      <td>${a.comp}</td>
+      <td><code style="background:var(--gray-100);padding:3px 8px;border-radius:6px;font-size:12px">${a.police||'—'}</code></td>
+      <td>${new Date(a.debut).toLocaleDateString('fr-FR')}</td>
+      <td><strong>${new Date(a.expir).toLocaleDateString('fr-FR')}</strong></td>
+      <td>${assurStatus(a.expir)}</td>
+      <td><button class="btn btn-edit btn-sm" onclick='openModal("modal-assurance",${JSON.stringify(a)})'><i class="fas fa-edit"></i></button>
+      <button class="btn btn-danger btn-sm" onclick="delAssurance('${a.id}')"><i class="fas fa-trash"></i></button></td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--gray-400);padding:32px">Aucune assurance</td></tr>';
+}
+
+function renderUsers() {
+  const tbody=document.getElementById('users-tbody');
+  tbody.innerHTML=state.users.map(u=>{
+    return `<tr>
+      <td><strong>${u.nom}</strong></td>
+      <td>${u.email}</td>
+      <td><span class="badge ${u.role==='Admin'?'badge-danger':'badge-info'}">${u.role}</span></td>
+      <td>${new Date(u.date).toLocaleDateString('fr-FR')}</td>
+      <td><span class="badge badge-success"><i class="fas fa-circle"></i> Actif</span></td>
+      <td><button class="btn btn-edit btn-sm" onclick='openModal("modal-utilisateur",${JSON.stringify(u)})'><i class="fas fa-edit"></i></button>
+      ${u.id!=='usr1'?`<button class="btn btn-danger btn-sm" onclick="delUser('${u.id}')"><i class="fas fa-trash"></i></button>`:''}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAssurAlerts() {
+  const container=document.getElementById('assur-alerts');
+  container.innerHTML='';
+  const expiring=state.assurances.filter(a=>daysUntil(a.expir)<=30);
+  expiring.forEach(a=>{
+    const d=daysUntil(a.expir);
+    const cls=d<0?'alert-danger':'alert-warn';
+    const msg=d<0?`Expirée depuis ${Math.abs(d)} jours`:`Expire dans ${d} jours`;
+    const vo=state.voitures.find(v=>v.id===a.voiture);
+    container.innerHTML+=`<div class="alert ${cls}"><i class="fas fa-exclamation-triangle"></i> <strong>${vo?vo.marque+' '+vo.immat:'Véhicule'}</strong> – ${a.comp} : ${msg}</div>`;
+  });
+}
+
+function updateAssurBadge() {
+  const n=state.assurances.filter(a=>daysUntil(a.expir)<=30).length;
+  const badge=document.getElementById('assur-badge');
+  badge.textContent=n; badge.style.display=n>0?'':'none';
+}
+
+// ══════════════════════════════════════
+// DELETE
+// ══════════════════════════════════════
+function delChauffeur(id) { if(confirm('Supprimer ce chauffeur ?')){ state.chauffeurs=state.chauffeurs.filter(c=>c.id!==id); renderChauffeurs(); updateDashboard(); showToast('Chauffeur supprimé'); } }
+function delVoiture(id) { if(confirm('Supprimer cette voiture ?')){ state.voitures=state.voitures.filter(v=>v.id!==id); renderVoitures(); updateDashboard(); showToast('Voiture supprimée'); } }
+function delRecette(id) { if(confirm('Supprimer cette recette ?')){ state.recettes=state.recettes.filter(r=>r.id!==id); renderRecettes(); updateDashboard(); showToast('Recette supprimée'); } }
+function delPaiement(id) { if(confirm('Supprimer ce paiement ?')){ state.paiements=state.paiements.filter(p=>p.id!==id); renderPaiements(); showToast('Paiement supprimé'); } }
+function delDepense(id) { if(confirm('Supprimer cette dépense ?')){ state.depenses=state.depenses.filter(d=>d.id!==id); renderDepenses(); updateDashboard(); showToast('Dépense supprimée'); } }
+function delAssurance(id) { if(confirm('Supprimer cette assurance ?')){ state.assurances=state.assurances.filter(a=>a.id!==id); renderAssurances(); updateAssurBadge(); showToast('Assurance supprimée'); } }
+function delUser(id) { if(confirm('Supprimer cet utilisateur ?')){ state.users=state.users.filter(u=>u.id!==id); renderUsers(); showToast('Utilisateur supprimé'); } }
+
+// ══════════════════════════════════════
+// FILTER TABLE
+// ══════════════════════════════════════
+function filterTable(tbodyId, q) {
+  const rows=document.getElementById(tbodyId).querySelectorAll('tr');
+  const ql=q.toLowerCase();
+  rows.forEach(r=>{ r.style.display=r.textContent.toLowerCase().includes(ql)?'':'none'; });
+}
+
+// ══════════════════════════════════════
+// DASHBOARD UPDATE
+// ══════════════════════════════════════
+function updateDashboard() {
+  const totalRec=state.recettes.reduce((a,r)=>a+r.montant,0);
+  const totalDep=state.depenses.reduce((a,d)=>a+d.montant,0);
+  document.getElementById('dash-recettes').textContent=fmt(totalRec);
+  document.getElementById('dash-depenses').textContent=fmt(totalDep);
+  document.getElementById('dash-chauffeurs').textContent=state.chauffeurs.length;
+  document.getElementById('dash-voitures').textContent=state.voitures.length;
+  // recent
+  const tbody=document.getElementById('dash-recentes');
+  const recent=[...state.recettes].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  tbody.innerHTML=recent.map(r=>`
+    <tr>
+      <td>${new Date(r.date).toLocaleDateString('fr-FR')}</td>
+      <td>${getVoitureName(r.voiture)}</td>
+      <td>${getChauffeurName(r.chauffeur)}</td>
+      <td><strong style="color:var(--success)">${fmt(r.montant)}</strong></td>
+      <td><span class="badge badge-success">Encaissé</span></td>
+    </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--gray-400);padding:24px">Aucune recette</td></tr>';
+  buildCharts();
+}
+
+// ══════════════════════════════════════
+// CHARTS
+// ══════════════════════════════════════
+let chartMain=null, chartPie=null;
+function buildCharts() {
+  // Monthly data simulation
+  const months=['Nov','Déc','Jan','Fév','Mar','Avr'];
+  const recData=[320000,410000,380000,520000,480000, state.recettes.reduce((a,r)=>a+r.montant,0)||313000];
+  const depData=[210000,250000,190000,280000,240000, state.depenses.reduce((a,d)=>a+d.montant,0)||140000];
+
+  if(chartMain) chartMain.destroy();
+  const ctx=document.getElementById('chart-main');
+  if(!ctx) return;
+  chartMain=new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:months,
+      datasets:[
+        { label:'Recettes', data:recData, backgroundColor:'rgba(30,136,229,.75)', borderRadius:6, borderSkipped:false },
+        { label:'Dépenses', data:depData, backgroundColor:'rgba(229,62,62,.65)', borderRadius:6, borderSkipped:false }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'top', labels:{ font:{size:12}, padding:16 } } },
+      scales:{
+        y:{ ticks:{ callback:v=>(v/1000)+'k', font:{size:11} }, grid:{ color:'rgba(0,0,0,.05)' } },
+        x:{ grid:{ display:false } }
+      }
+    }
+  });
+
+  const depTypes={};
+  state.depenses.forEach(d=>{ depTypes[d.type]=(depTypes[d.type]||0)+d.montant; });
+  if(Object.keys(depTypes).length===0) { depTypes['Carburant']=80000; depTypes['Réparation']=45000; depTypes['Entretien']=15000; }
+  if(chartPie) chartPie.destroy();
+  const ctx2=document.getElementById('chart-pie');
+  if(!ctx2) return;
+  chartPie=new Chart(ctx2,{
+    type:'doughnut',
+    data:{
+      labels:Object.keys(depTypes),
+      datasets:[{ data:Object.values(depTypes), backgroundColor:['#1e88e5','#e53e3e','#38a169','#f6ad55','#00b4d8','#805ad5'], borderWidth:2, hoverOffset:6 }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'68%',
+      plugins:{ legend:{ position:'bottom', labels:{ font:{size:11}, padding:12 } } }
+    }
+  });
+}
+
+// ══════════════════════════════════════
+// NOTIFICATIONS
+// ══════════════════════════════════════
+function showNotifications() {
+  const expiring=state.assurances.filter(a=>daysUntil(a.expir)<=30);
+  if(expiring.length) {
+    expiring.forEach(a=>{ const vo=state.voitures.find(v=>v.id===a.voiture); showToast(`⚠️ Assurance ${vo?vo.immat:''} expire bientôt`,'warn'); });
+  } else { showToast('Aucune notification en attente'); }
+}
+
+// ══════════════════════════════════════
+// EXPORT
+// ══════════════════════════════════════
+function exportData() {
+  const data={
+    export_date:new Date().toISOString(),
+    recettes:state.recettes,
+    depenses:state.depenses,
+    chauffeurs:state.chauffeurs,
+    voitures:state.voitures
+  };
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='ndanta-export-'+new Date().toISOString().split('T')[0]+'.json';
+  a.click();
+  showToast('Export téléchargé avec succès','success');
+}
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+function showToast(msg, type='') {
+  const container=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className='toast '+(type||'');
+  const icons={success:'fas fa-check-circle',error:'fas fa-times-circle',warn:'fas fa-exclamation-triangle','':`fas fa-info-circle`};
+  t.innerHTML=`<i class="${icons[type]||icons['']}"></i> ${msg}`;
+  container.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(100%)'; t.style.transition='.3s'; setTimeout(()=>t.remove(),300); },3200);
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+function renderAll() {
+  renderChauffeurs(); renderVoitures();
+  renderRecettes(); renderPaiements();
+  renderDepenses(); renderAssurances();
+  renderUsers(); updateAssurBadge();
+}
+
+initData();
+</script>
+</body>
+</html>
